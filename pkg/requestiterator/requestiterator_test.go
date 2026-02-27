@@ -90,3 +90,18 @@ func Test_RequestIteratorMultipartPreservesQueryParams(t *testing.T) {
 	assert.Equal(t, queryValues.Get("name"), "my-file.txt")
 	assert.Equal(t, queryValues.Get("description"), "upload")
 }
+
+func Test_RequestIteratorPathWithAbsoluteURL(t *testing.T) {
+	options := c8y.RequestOptions{
+		Method: http.MethodGet,
+		Path:   "/ignored",
+	}
+
+	pathIter := iterator.NewRepeatIterator("https://example.com/inventory/managedObjects", 1)
+	requestIter := NewRequestIterator(nil, options, pathIter, nil, nil)
+
+	req, _, err := requestIter.GetNext()
+	assert.OK(t, err)
+	assert.Equal(t, req.Host, "https://example.com")
+	assert.Equal(t, req.Path, "/inventory/managedObjects")
+}

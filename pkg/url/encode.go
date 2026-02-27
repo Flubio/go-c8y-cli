@@ -63,5 +63,6 @@ func PathEscapePreserveQueryParameters(v string) string {
 	}
 	// preserve special characters
 	pathValue = strings.ReplaceAll(pathValue, "%2F", "/")
+	pathValue = strings.ReplaceAll(pathValue, "%23", "#")
 	return pathValue
 }

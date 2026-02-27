@@ -107,15 +107,17 @@ func (r *RequestIterator) GetNext() (*c8y.RequestOptions, interface{}, error) {
 		inputLine = input
 		req.Path = pkgurl.PathEscapePreserveQueryParameters(string(path))
 
-		if u, err := parseUrl(req.Path); err == nil {
-			if u.Host != "" {
-				r.Logger.Warningf("Parsing url in request. %s", u.Host)
-				// TODO: Check if this will break anything else
-				req.Host = u.Scheme + "://" + u.Host
-			}
-			req.Path = pkgurl.PathEscapePreserveQueryParameters(u.Path)
-			if u.RawQuery != "" {
-				queryParts = append(queryParts, u.RawQuery)
+		if strings.Contains(req.Path, "?") || strings.Contains(req.Path, "://") {
+			if u, err := parseUrl(req.Path); err == nil {
+				if u.Host != "" {
+					r.Logger.Warningf("Parsing url in request. %s", u.Host)
+					// TODO: Check if this will break anything else
+					req.Host = u.Scheme + "://" + u.Host
+				}
+				req.Path = pkgurl.PathEscapePreserveQueryParameters(u.Path)
+				if u.RawQuery != "" {
+					queryParts = append(queryParts, u.RawQuery)
+				}
 			}
 		}
 	}
